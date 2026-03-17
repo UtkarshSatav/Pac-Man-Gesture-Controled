@@ -1,0 +1,338 @@
+
+<style>
+  :root {
+    --bg:#080808; --card:#111111; --border:#222222;
+    --yellow:#F5C518; --magenta:#FF2D78; --cyan:#00E5FF; --white:#ffffff;
+  }
+  *{box-sizing:border-box;margin:0;padding:0;}
+
+  #scene {
+    background:var(--bg);
+    min-height:620px;
+    display:flex; align-items:center; justify-content:center;
+    padding:24px 16px;
+    font-family:monospace;
+    position:relative;
+  }
+  #scene::before {
+    content:'';
+    position:absolute;inset:0;pointer-events:none;
+    background:repeating-linear-gradient(0deg,rgba(0,0,0,0.12) 0px,rgba(0,0,0,0.12) 1px,transparent 1px,transparent 2px);
+  }
+
+  #modal {
+    position:relative;z-index:1;
+    background:var(--card);
+    border:2px solid var(--border);
+    width:100%;max-width:560px;
+    overflow:hidden;
+  }
+
+  .top-bar {
+    height:3px;
+    background:linear-gradient(90deg,var(--magenta) 0%,var(--yellow) 50%,var(--cyan) 100%);
+  }
+
+  .mh {
+    padding:18px 20px 14px;
+    display:flex;align-items:center;justify-content:space-between;
+    border-bottom:1px solid var(--border);
+  }
+  .mh-left{display:flex;align-items:center;gap:12px;}
+
+  /* Pac-Man icon — canvas drawn, no clip-path */
+  #pac-icon { display:block; width:34px; height:34px; flex-shrink:0; }
+
+  .mh-title{font-size:15px;letter-spacing:2px;color:var(--white);font-weight:700;}
+  .mh-sub{font-size:10px;color:#555;letter-spacing:1px;margin-top:2px;}
+  .lives{display:flex;gap:5px;align-items:center;}
+  .life-dot{width:10px;height:10px;background:var(--yellow);border-radius:50%;}
+
+  .mb{display:grid;grid-template-columns:1fr 180px;}
+  @media(max-width:480px){.mb{grid-template-columns:1fr;}}
+
+  #game-col{position:relative;background:#000;border-right:1px solid var(--border);}
+  #gc{display:block;width:100%;aspect-ratio:1;}
+  .game-overlay{
+    position:absolute;bottom:0;left:0;right:0;
+    padding:6px 10px;display:flex;align-items:center;gap:8px;
+    background:rgba(0,0,0,0.7);border-top:1px solid #1a1a1a;
+  }
+  .live-dot{width:7px;height:7px;border-radius:50%;background:var(--magenta);animation:blink 0.9s step-end infinite;}
+  @keyframes blink{0%,100%{opacity:1}50%{opacity:0}}
+  .live-label{font-size:9px;color:#555;letter-spacing:2px;}
+  .score-live{font-size:11px;color:var(--yellow);margin-left:auto;letter-spacing:1px;}
+
+  #right-col{display:flex;flex-direction:column;}
+
+  .score-hud{padding:14px 14px 10px;border-bottom:1px solid var(--border);}
+  .slabel{font-size:9px;color:#555;letter-spacing:2px;margin-bottom:4px;}
+  .sval{font-size:26px;color:var(--yellow);font-weight:700;letter-spacing:1px;line-height:1;}
+  .shud-row{display:flex;gap:14px;margin-top:10px;}
+  .shud-item{display:flex;flex-direction:column;gap:2px;}
+  .shud-item .sl{font-size:8px;color:#444;letter-spacing:1px;}
+  .shud-item .sv{font-size:12px;color:var(--white);font-weight:700;}
+
+  .lb-section{flex:1;padding:12px 14px;border-bottom:1px solid var(--border);overflow:hidden;}
+  .lb-title{font-size:9px;color:#555;letter-spacing:2px;margin-bottom:8px;}
+  .lb-row{display:flex;align-items:center;gap:6px;padding:5px 0;border-bottom:1px solid #161616;font-size:10px;}
+  .lb-row:last-child{border-bottom:none;}
+  .rank{width:14px;text-align:center;font-size:9px;}
+  .rank.g{color:var(--yellow);} .rank.s{color:#aaa;} .rank.b{color:#cd7f32;} .rank.x{color:#333;}
+  .lname{flex:1;color:#888;letter-spacing:1px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+  .lscore{color:var(--cyan);font-size:10px;}
+
+  .goodies{padding:12px 14px;background:var(--bg);border-top:1px solid var(--border);}
+  .g-title{font-size:9px;letter-spacing:2px;color:var(--magenta);margin-bottom:8px;display:flex;align-items:center;gap:6px;}
+  .g-title::after{content:'';flex:1;height:1px;background:#1e1e1e;}
+  .g-row{display:flex;align-items:center;gap:7px;padding:4px 0;font-size:10px;}
+  .g-medal{width:14px;height:14px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:8px;font-weight:700;flex-shrink:0;}
+  .g-medal.gd{background:var(--yellow);color:#5a3d00;}
+  .g-medal.sv{background:#aaa;color:#222;}
+  .g-medal.br{background:#cd7f32;color:#2a1200;}
+  .g-name{flex:1;color:#888;}
+  .g-prize{font-size:9px;color:var(--yellow);border:1px solid #2a2200;padding:2px 6px;letter-spacing:1px;white-space:nowrap;}
+  .g-prize.sv{color:#aaa;border-color:#2a2a2a;}
+  .g-prize.br{color:#cd7f32;border-color:#2a1800;}
+
+  .mf{padding:12px 20px;display:flex;align-items:center;gap:10px;border-top:1px solid var(--border);flex-wrap:wrap;}
+  .btn-play{
+    padding:9px 20px;background:var(--magenta);color:var(--white);
+    border:none;font-family:monospace;font-size:11px;font-weight:700;
+    letter-spacing:2px;cursor:pointer;animation:glowbtn 2s ease-in-out infinite;
+  }
+  @keyframes glowbtn{0%,100%{opacity:1}50%{opacity:.8}}
+  .btn-play:hover{background:#ff5599;}
+  .f-note{font-size:9px;color:#333;margin-left:auto;letter-spacing:1px;}
+</style>
+
+<div id="scene">
+<div id="modal">
+  <div class="top-bar"></div>
+
+  <div class="mh">
+    <div class="mh-left">
+      <canvas id="pac-icon" width="34" height="34"></canvas>
+      <div>
+        <div class="mh-title">SUMMER HACKS PAC-MAN</div>
+        <div class="mh-sub">top 3 scores win exclusive goodies</div>
+      </div>
+    </div>
+    <div class="lives">
+      <div class="life-dot"></div>
+      <div class="life-dot"></div>
+      <div class="life-dot"></div>
+    </div>
+  </div>
+
+  <div class="mb">
+    <div id="game-col">
+      <canvas id="gc"></canvas>
+      <div class="game-overlay">
+        <div class="live-dot"></div>
+        <span class="live-label">DEMO</span>
+        <span class="score-live">SCORE: <b id="demo-score">0</b></span>
+      </div>
+    </div>
+
+    <div id="right-col">
+      <div class="score-hud">
+        <div class="slabel">YOUR BEST</div>
+        <div class="sval" id="best-score">0</div>
+        <div class="shud-row">
+          <div class="shud-item"><span class="sl">RANK</span><span class="sv" id="your-rank">—</span></div>
+          <div class="shud-item"><span class="sl">TO #1</span><span class="sv">9,840</span></div>
+        </div>
+      </div>
+
+      <div class="lb-section">
+        <div class="lb-title">LEADERBOARD</div>
+        <div class="lb-row"><span class="rank g">1</span><span class="lname">TEAM_NEXUS</span><span class="lscore">9,840</span></div>
+        <div class="lb-row"><span class="rank s">2</span><span class="lname">BYTEWOLVES</span><span class="lscore">8,210</span></div>
+        <div class="lb-row"><span class="rank b">3</span><span class="lname">SUDO_GANG</span><span class="lscore">7,650</span></div>
+        <div class="lb-row"><span class="rank x">4</span><span class="lname" style="color:#3a3a3a;">CTRL_ALT_WIN</span><span class="lscore" style="color:#3a3a3a;">6,990</span></div>
+        <div class="lb-row"><span class="rank x">5</span><span class="lname" style="color:#3a3a3a;">RECURSION_X</span><span class="lscore" style="color:#3a3a3a;">6,120</span></div>
+      </div>
+
+      <div class="goodies">
+        <div class="g-title">TOP 3 WIN</div>
+        <div class="g-row"><div class="g-medal gd">1</div><span class="g-name">1st place</span><span class="g-prize">MERCH BOX</span></div>
+        <div class="g-row"><div class="g-medal sv">2</div><span class="g-name">2nd place</span><span class="g-prize sv">SUMMER KIT</span></div>
+        <div class="g-row"><div class="g-medal br">3</div><span class="g-name">3rd place</span><span class="g-prize br">GOODIES BAG</span></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="mf">
+    <button class="btn-play">PLAY NOW</button>
+    <span class="f-note">beat the board. claim your goodies<span style="color:#FF2D78;animation:blink 1s step-end infinite;display:inline-block;margin-left:3px;">|</span></span>
+  </div>
+
+</div>
+</div>
+
+<script>
+// ── PAC-MAN HEADER ICON ──────────────────────────────
+// Drawn on a canvas with smooth chomp animation — no clip-path, no square
+(function(){
+  const ic  = document.getElementById('pac-icon');
+  const ictx = ic.getContext('2d');
+  const cx = 17, cy = 17, r = 15;
+  let angle = 0;        // mouth opening angle (radians)
+  let opening = true;   // is mouth opening or closing
+
+  function drawIcon() {
+    ictx.clearRect(0, 0, 34, 34);
+
+    // Body — full yellow circle first, then cut pie slice for mouth
+    const mouthAngle = angle; // 0 = closed, ~0.85 = wide open (almost 90°)
+
+    ictx.fillStyle = '#F5C518';
+    ictx.beginPath();
+    // Start from mouth upper jaw, go clockwise around to lower jaw
+    ictx.moveTo(cx, cy);
+    ictx.arc(cx, cy, r, mouthAngle, 2 * Math.PI - mouthAngle, false);
+    ictx.closePath();
+    ictx.fill();
+
+    // Eye — small dark circle near top
+    ictx.fillStyle = '#111';
+    ictx.beginPath();
+    ictx.arc(cx + 3, cy - 6, 2.5, 0, Math.PI * 2);
+    ictx.fill();
+  }
+
+  function animateIcon() {
+    // Oscillate mouth between 0.05 (nearly closed) and 0.85 (wide open ~49°)
+    if (opening) {
+      angle += 0.07;
+      if (angle >= 0.85) opening = false;
+    } else {
+      angle -= 0.07;
+      if (angle <= 0.05) opening = true;
+    }
+    drawIcon();
+    requestAnimationFrame(animateIcon);
+  }
+
+  animateIcon();
+})();
+
+// ── DEMO GAME ────────────────────────────────────────
+(function(){
+  const C=document.getElementById('gc'),ctx=C.getContext('2d');
+  const TILE=14,COLS=17,ROWS=17;
+  C.width=COLS*TILE;C.height=ROWS*TILE;
+
+  const BASE=[
+    [1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1],
+    [1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1],
+    [1,0,1,1,0,1,1,0,1,0,1,1,0,1,1,0,1],
+    [1,2,1,1,0,1,1,0,1,0,1,1,0,1,1,2,1],
+    [1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1],
+    [1,0,1,1,0,1,0,1,1,1,0,1,0,1,1,0,1],
+    [1,0,0,0,0,1,0,0,0,0,0,1,0,0,0,0,1],
+    [1,1,1,1,0,1,1,3,3,3,1,1,0,1,1,1,1],
+    [3,3,3,1,0,1,3,3,3,3,3,1,0,1,3,3,3],
+    [1,1,1,1,0,1,3,3,3,3,3,1,0,1,1,1,1],
+    [1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1],
+    [1,0,1,1,0,1,0,1,1,1,0,1,0,1,1,0,1],
+    [1,2,0,1,0,0,0,0,0,0,0,0,0,1,0,2,1],
+    [1,0,0,0,0,1,0,0,0,0,0,1,0,0,0,0,1],
+    [1,0,1,1,0,1,1,0,1,0,1,1,0,1,1,0,1],
+    [1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1],
+    [1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1],
+  ];
+
+  let map=BASE.map(r=>r.slice()),demoScore=0;
+  const U={dc:0,dr:-1},D={dc:0,dr:1},L={dc:-1,dr:0},R={dc:1,dr:0},ALL=[U,D,L,R];
+  function opp(d){return{dc:-d.dc,dr:-d.dr};}
+  function same(a,b){return a.dc===b.dc&&a.dr===b.dr;}
+  function tp(c){return c*TILE+TILE/2;}
+  function pass(c,r){const cc=((c%COLS)+COLS)%COLS;if(r<0||r>=ROWS)return false;return map[r][cc]!==1;}
+
+  let pac={col:8,row:13,x:tp(8),y:tp(13),dir:L,spd:1.2,moving:false,mouth:0.05,mO:true};
+
+  function aiPick(){
+    const rev=opp(pac.dir);
+    let o=ALL.filter(d=>!same(d,rev)&&pass(pac.col+d.dc,pac.row+d.dr));
+    if(!o.length)o=ALL.filter(d=>pass(pac.col+d.dc,pac.row+d.dr));
+    const dots=o.filter(d=>{const nc=((pac.col+d.dc)%COLS+COLS)%COLS,nr=pac.row+d.dr;return nr>=0&&nr<ROWS&&(map[nr][nc]===0||map[nr][nc]===2);});
+    const pool=dots.length?dots:o;
+    return pool[Math.floor(Math.random()*pool.length)]||pac.dir;
+  }
+
+  function updPac(){
+    if(!pac.moving){pac.dir=aiPick();pac.moving=true;}
+    const tc=((pac.col+pac.dir.dc)%COLS+COLS)%COLS,tr=pac.row+pac.dir.dr;
+    const dx=tp(tc)-pac.x,dy=tp(tr)-pac.y,dist=Math.hypot(dx,dy);
+    if(dist<=pac.spd){
+      pac.x=tp(tc);pac.y=tp(tr);pac.col=tc;pac.row=tr;pac.moving=false;
+      const t=map[tr][tc];
+      if(t===0){map[tr][tc]=3;demoScore+=10;}
+      else if(t===2){map[tr][tc]=3;demoScore+=50;}
+      document.getElementById('demo-score').textContent=demoScore.toLocaleString();
+    }else{pac.x+=pac.spd*(dx/dist);pac.y+=pac.spd*(dy/dist);}
+    pac.mouth+=(pac.mO?.07:-.07);
+    if(pac.mouth>=0.35)pac.mO=false;if(pac.mouth<=0.02)pac.mO=true;
+  }
+
+  const GCOL=['#FF2D78','#F5C518','#00E5FF','#ff88ff'];
+  let ghosts=[];
+  function mkG(){
+    ghosts=[
+      {col:7,row:8,x:tp(7),y:tp(8),dir:R,c:GCOL[0],mv:false,rel:0},
+      {col:9,row:8,x:tp(9),y:tp(8),dir:L,c:GCOL[1],mv:false,rel:100},
+      {col:8,row:9,x:tp(8),y:tp(9),dir:U,c:GCOL[2],mv:false,rel:200},
+      {col:8,row:7,x:tp(8),y:tp(7),dir:D,c:GCOL[3],mv:false,rel:300},
+    ];
+  }
+  mkG();
+
+  function updG(g){
+    if(g.rel>0){g.rel--;return;}
+    if(!g.mv){
+      const rev=opp(g.dir);
+      let o=ALL.filter(d=>!same(d,rev)&&pass(g.col+d.dc,g.row+d.dr));
+      if(!o.length)o=ALL.filter(d=>pass(g.col+d.dc,g.row+d.dr));
+      g.dir=o.length?o[Math.floor(Math.random()*o.length)]:g.dir;g.mv=true;
+    }
+    const tc=g.col+g.dir.dc,tr=g.row+g.dir.dr;
+    const dx=tp(tc)-g.x,dy=tp(tr)-g.y,dist=Math.hypot(dx,dy);
+    if(dist<=1){g.x=tp(tc);g.y=tp(tr);g.col=tc;g.row=tr;g.mv=false;}
+    else{g.x+=1*(dx/dist);g.y+=1*(dy/dist);}
+  }
+
+  function checkReset(){
+    let has=false;
+    for(let r=0;r<ROWS&&!has;r++)for(let c=0;c<COLS&&!has;c++)if(map[r][c]===0||map[r][c]===2)has=true;
+    if(!has){map=BASE.map(r=>r.slice());pac={col:8,row:13,x:tp(8),y:tp(13),dir:L,spd:1.2,moving:false,mouth:0.05,mO:true};mkG();demoScore=0;document.getElementById('demo-score').textContent='0';}
+  }
+
+  function draw(){
+    ctx.fillStyle='#000';ctx.fillRect(0,0,C.width,C.height);
+    for(let r=0;r<ROWS;r++)for(let c=0;c<COLS;c++){
+      const x=c*TILE,y=r*TILE,t=map[r][c];
+      if(t===1){ctx.fillStyle='#1a1aee';ctx.fillRect(x,y,TILE,TILE);ctx.strokeStyle='#2222aa';ctx.lineWidth=0.5;ctx.strokeRect(x+.5,y+.5,TILE-1,TILE-1);}
+      else if(t===0){ctx.fillStyle='#ffcc88';ctx.beginPath();ctx.arc(x+TILE/2,y+TILE/2,1.8,0,Math.PI*2);ctx.fill();}
+      else if(t===2){const p=3.5+1.2*Math.sin(Date.now()/160);ctx.fillStyle='#ffcc88';ctx.beginPath();ctx.arc(x+TILE/2,y+TILE/2,p,0,Math.PI*2);ctx.fill();}
+    }
+    const p=pac,mo=p.mouth*Math.PI;
+    const rot=same(p.dir,R)?0:same(p.dir,L)?Math.PI:same(p.dir,D)?Math.PI/2:-Math.PI/2;
+    ctx.fillStyle='#F5C518';ctx.beginPath();ctx.moveTo(p.x,p.y);ctx.arc(p.x,p.y,TILE/2-1,rot+mo,rot+Math.PI*2-mo);ctx.closePath();ctx.fill();
+    ghosts.forEach(g=>{
+      if(g.rel>30)return;
+      const x=g.x,y=g.y,gr=TILE/2-1;
+      ctx.fillStyle=g.c;ctx.beginPath();ctx.arc(x,y-1,gr,Math.PI,0);ctx.lineTo(x+gr,y+gr);
+      const s=(2*gr)/3;for(let i=2;i>=0;i--)ctx.quadraticCurveTo(x-gr+(i+.5)*s,y+gr+(i%2===0?-3:1),x-gr+i*s,y+gr);
+      ctx.lineTo(x-gr,y-1);ctx.closePath();ctx.fill();
+      ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(x-2.5,y-1.5,2,0,Math.PI*2);ctx.fill();ctx.beginPath();ctx.arc(x+2.5,y-1.5,2,0,Math.PI*2);ctx.fill();
+      ctx.fillStyle='#00e';ctx.beginPath();ctx.arc(x-2.5,y-1.5,1,0,Math.PI*2);ctx.fill();ctx.beginPath();ctx.arc(x+2.5,y-1.5,1,0,Math.PI*2);ctx.fill();
+    });
+    ctx.fillStyle='rgba(0,0,0,0.07)';for(let y=0;y<C.height;y+=2)ctx.fillRect(0,y,C.width,1);
+  }
+
+  function loop(){updPac();ghosts.forEach(updG);checkReset();draw();requestAnimationFrame(loop);}
+  requestAnimationFrame(loop);
+})();
+</script>
