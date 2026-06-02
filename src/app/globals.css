@@ -1,158 +1,64 @@
 @import "tailwindcss";
 
-:root {
-  --background: #080808;
-  --foreground: #ffffff;
-  --yellow: #F5C518;
-  --magenta: #FF2D78;
-  --cyan: #00E5FF;
-  --card-bg: #111111;
-  --card-border: #222222;
-}
-
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --color-yellow: var(--yellow);
-  --color-magenta: var(--magenta);
-  --color-cyan: var(--cyan);
-  --color-card-bg: var(--card-bg);
-  --color-card-border: var(--card-border);
+  --color-background: #080808;
+  --color-foreground: #ffffff;
+  --color-yellow: #F5C518;
+  --color-magenta: #FF2D78;
+  --color-cyan: #00E5FF;
+  --color-card-bg: #111111;
+  --color-card-border: #222222;
   --font-pixel: var(--font-pixel);
   --font-mono: var(--font-mono);
 }
 
-* {
-  box-sizing: border-box;
+@layer base {
+  html {
+    scroll-behavior: smooth;
+  }
+
+  body {
+    background: #080808;
+    color: #ffffff;
+    font-family: var(--font-mono);
+    overflow-x: hidden;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .font-pixel {
+    font-family: var(--font-pixel);
+  }
+
+  /* Glow effects */
+  .glow-yellow { text-shadow: 0 0 10px rgba(245, 197, 24, 0.5), 0 0 40px rgba(245, 197, 24, 0.2); }
+  .glow-magenta { text-shadow: 0 0 10px rgba(255, 45, 120, 0.5), 0 0 40px rgba(255, 45, 120, 0.2); }
+  .glow-cyan { text-shadow: 0 0 10px rgba(0, 229, 255, 0.5), 0 0 40px rgba(0, 229, 255, 0.2); }
+
+  /* Scrollbar */
+  .scrollbar-hide::-webkit-scrollbar { display: none; }
+  .scrollbar-hide { -ms-overflow-style: none; scrollbar-width: none; }
 }
 
-html {
-  font-size: 112.5%;
-  /* 18px base text for larger sizes throughout */
-  scroll-behavior: smooth;
-}
-
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: var(--font-mono);
-  overflow-x: hidden;
-}
-
-.font-pixel {
-  font-family: var(--font-pixel);
-}
-
-.scanlines {
-  background: repeating-linear-gradient(0deg,
-      rgba(0, 0, 0, 0.1) 0px,
-      rgba(0, 0, 0, 0.1) 1px,
-      transparent 1px,
-      transparent 2px);
-  pointer-events: none;
+@layer utilities {
+  .animate-float { animation: float 3s ease-in-out infinite; }
+  .animate-blink { animation: blink 1s step-end infinite; }
+  .animate-pulse-glow { animation: pulse-glow 2s ease-in-out infinite; }
+  .animate-slide-in { animation: slide-in 0.5s ease-out forwards; }
 }
 
 @keyframes float {
-
-  0%,
-  100% {
-    transform: translateY(0);
-  }
-
-  50% {
-    transform: translateY(-10px);
-  }
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-8px); }
 }
-
 @keyframes blink {
-
-  0%,
-  100% {
-    opacity: 1;
-  }
-
-  50% {
-    opacity: 0.3;
-  }
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0; }
 }
-
 @keyframes pulse-glow {
-
-  0%,
-  100% {
-    box-shadow: 0 0 2px var(--magenta), 0 0 3px var(--magenta);
-  }
-
-  50% {
-    box-shadow: 0 0 5px var(--magenta), 0 0 7px var(--magenta), 0 0 10px var(--magenta);
-  }
+  0%, 100% { box-shadow: 0 0 5px rgba(245,197,24,0.3); }
+  50% { box-shadow: 0 0 20px rgba(245,197,24,0.6), 0 0 40px rgba(245,197,24,0.2); }
 }
-
-.animate-float {
-  animation: float 3s ease-in-out infinite;
-}
-
-.animate-blink {
-  animation: blink 1s step-end infinite;
-}
-
-.animate-pulse-glow {
-  animation: pulse-glow 2s ease-in-out infinite;
-}
-
-.pixel-border {
-  border: 1px solid var(--card-border);
-}
-
-.pixel-border-yellow {
-  border: 2px solid var(--yellow);
-}
-
-.pixel-border-magenta {
-  border: 2px solid var(--magenta);
-}
-
-.pixel-border-cyan {
-  border: 2px solid var(--cyan);
-}
-
-.text-shadow-pixel {
-  text-shadow: 2px 2px 0px rgba(0, 0, 0, 0.5);
-}
-
-@keyframes slide-up {
-  from {
-    opacity: 0;
-    transform: translateY(20px);
-  }
-
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
-}
-
-.animate-slide-up {
-  animation: slide-up 0.5s ease-out forwards;
-}
-
-@keyframes count-up {
-  from {
-    opacity: 0;
-    transform: scale(0.5);
-  }
-
-  to {
-    opacity: 1;
-    transform: scale(1);
-  }
-}
-
-.scrollbar-hide::-webkit-scrollbar {
-  display: none;
-}
-
-.scrollbar-hide {
-  -ms-overflow-style: none;
-  scrollbar-width: none;
+@keyframes slide-in {
+  0% { transform: translateY(20px); opacity: 0; }
+  100% { transform: translateY(0); opacity: 1; }
 }

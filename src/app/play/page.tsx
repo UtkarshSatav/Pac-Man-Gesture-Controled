@@ -1,114 +1,168 @@
 "use client";
 
-import React from 'react';
 import Link from 'next/link';
-import { ArrowLeft, Gamepad2, Hand, Trophy, Zap } from 'lucide-react';
-import Navbar from '@/components/Navbar';
+import { Gamepad2, Hand, Trophy, Zap } from 'lucide-react';
+import { useAuth } from '@/lib/useAuth';
+import { getUserStats, getLeaderboard } from '@/lib/scores';
+import GameNavbar from '@/components/GameNavbar';
+import { useEffect, useState } from 'react';
+import type { PlayerStats, GameScore } from '@/types';
 
-export default function PlaySelectionPage() {
-  return (
-    <div className="min-h-screen bg-[#080808] font-mono text-white flex flex-col selection:bg-[#FF2D78]/30">
-      <Navbar />
-      
-      {/* Background Decorative Elements */}
-      <div className="fixed inset-0 pointer-events-none overflow-hidden z-0">
-        <div className="absolute top-1/4 -left-20 w-80 h-80 bg-[#FF2D78]/5 blur-[120px] rounded-full"></div>
-        <div className="absolute bottom-1/4 -right-20 w-80 h-80 bg-[#00E5FF]/5 blur-[120px] rounded-full"></div>
-        <div className="absolute inset-0 bg-[url('https://www.transparenttextures.com/patterns/carbon-fibre.png')] opacity-[0.03]"></div>
+export default function PlayPage() {
+  const { user, loading } = useAuth();
+  const [stats, setStats] = useState<PlayerStats | null>(null);
+  const [topScores, setTopScores] = useState<GameScore[]>([]);
+
+  useEffect(() => {
+    if (user) {
+      setStats(getUserStats(user.id));
+      setTopScores(getLeaderboard(undefined, 3));
+    }
+  }, [user]);
+
+  if (loading || !user) {
+    return (
+      <div className="min-h-screen bg-[#080808] flex items-center justify-center">
+        <div className="w-6 h-6 bg-[#F5C518] rounded-full animate-pulse" />
       </div>
+    );
+  }
 
-      <main className="flex-1 pt-32 pb-20 px-6 relative z-10 max-w-7xl mx-auto w-full">
-        <div className="flex flex-col items-center mb-16">
-          <Link 
-            href="/" 
-            className="group self-start mb-8 flex items-center gap-2 text-[#555] hover:text-white transition-all uppercase tracking-[3px] text-[10px]"
-          >
-            <ArrowLeft size={14} className="group-hover:-translate-x-1 transition-transform" /> 
-            Exit to Dashboard
-          </Link>
-          
-          <div className="text-center">
-            <h1 className="text-4xl md:text-6xl font-black tracking-tighter uppercase italic leading-none mb-4">
-              Select <span className="text-[#F5C518]">Game</span> Mode
-            </h1>
-            <div className="flex items-center gap-4 justify-center">
-              <div className="h-px w-12 bg-[#222]"></div>
-              <p className="text-[#555] text-xs uppercase tracking-[4px]">Choose your playstyle</p>
-              <div className="h-px w-12 bg-[#222]"></div>
-            </div>
-          </div>
-        </div>
+  return (
+    <div className="min-h-screen bg-[#080808] flex flex-col">
+      <GameNavbar />
 
-        <div className="grid md:grid-cols-2 gap-8 md:gap-12 lg:px-20">
-          {/* Classic Mode Card */}
-          <Link href="/pacman" className="group relative">
-            <div className="absolute inset-0 bg-[#F5C518]/20 blur-3xl opacity-0 group-hover:opacity-100 transition-opacity duration-500"></div>
-            <div className="relative bg-[#111] border-2 border-[#222] group-hover:border-[#F5C518] p-8 md:p-12 rounded-2xl overflow-hidden transition-all duration-300 group-hover:-translate-y-2 flex flex-col items-center text-center h-full">
-              <div className="w-20 h-20 md:w-24 md:h-24 rounded-2xl bg-[#1a1a1a] border border-[#222] group-hover:border-[#F5C518]/30 flex items-center justify-center mb-8 rotate-3 group-hover:rotate-0 transition-transform duration-500">
-                <Gamepad2 size={40} className="text-[#F5C518]" />
-              </div>
-              
-              <h2 className="text-2xl md:text-3xl font-bold tracking-tight uppercase mb-4">Classic Mode</h2>
-              <p className="text-[#666] text-sm md:text-base mb-8 leading-relaxed max-w-[280px]">
-                The original arcade experience. Use your keyboard to navigate the maze and outsmart the ghosts.
-              </p>
-              
-              <div className="flex flex-wrap gap-2 justify-center mb-8">
-                <span className="px-3 py-1 bg-black/40 border border-[#222] rounded-full text-[10px] text-[#444] uppercase tracking-widest font-bold">Keyboard</span>
-                <span className="px-3 py-1 bg-black/40 border border-[#222] rounded-full text-[10px] text-[#444] uppercase tracking-widest font-bold">Arcade</span>
-                <span className="px-3 py-1 bg-black/40 border border-[#222] rounded-full text-[10px] text-[#444] uppercase tracking-widest font-bold">Tactical</span>
-              </div>
-
-              <div className="mt-auto w-full py-4 bg-[#F5C518] text-black font-black uppercase text-xs tracking-[2px] rounded-xl transform transition-all duration-300 group-hover:scale-105 active:scale-95 shadow-[0_0_20px_rgba(245,197,24,0)] group-hover:shadow-[0_0_30px_rgba(245,197,24,0.3)]">
-                Launch Classic
-              </div>
-            </div>
-          </Link>
-
-          {/* Gesture Mode Card */}
-          <Link href="/pacman-gesture" className="group relative">
-            <div className="absolute inset-0 bg-[#FF2D78]/20 blur-3xl opacity-0 group-hover:opacity-100 transition-opacity duration-500"></div>
-            <div className="relative bg-[#111] border-2 border-[#222] group-hover:border-[#FF2D78] p-8 md:p-12 rounded-2xl overflow-hidden transition-all duration-300 group-hover:-translate-y-2 flex flex-col items-center text-center h-full">
-              <div className="w-20 h-20 md:w-24 md:h-24 rounded-2xl bg-[#1a1a1a] border border-[#222] group-hover:border-[#FF2D78]/30 flex items-center justify-center mb-8 -rotate-3 group-hover:rotate-0 transition-transform duration-500">
-                <Hand size={40} className="text-[#FF2D78]" />
-              </div>
-              
-              <h2 className="text-2xl md:text-3xl font-bold tracking-tight uppercase mb-4">Gesture Mode</h2>
-              <p className="text-[#666] text-sm md:text-base mb-8 leading-relaxed max-w-[280px]">
-                Control Pac-Man with the flick of a finger. Uses advanced hand tracking for a futuristic experience.
-              </p>
-              
-              <div className="flex flex-wrap gap-2 justify-center mb-8">
-                <span className="px-3 py-1 bg-black/40 border border-[#222] rounded-full text-[10px] text-[#444] uppercase tracking-widest font-bold">Camera Req</span>
-                <span className="px-3 py-1 bg-black/40 border border-[#222] rounded-full text-[10px] text-[#444] uppercase tracking-widest font-bold">AI Motion</span>
-                <span className="px-3 py-1 bg-black/40 border border-[#222] rounded-full text-[10px] text-[#444] uppercase tracking-widest font-bold">Futuristic</span>
-              </div>
-
-              <div className="mt-auto w-full py-4 bg-[#FF2D78] text-white font-black uppercase text-xs tracking-[2px] rounded-xl transform transition-all duration-300 group-hover:scale-105 active:scale-95 shadow-[0_0_20px_rgba(255,45,120,0)] group-hover:shadow-[0_0_30px_rgba(255,45,120,0.3)]">
-                Launch Gesture
-              </div>
-            </div>
-          </Link>
-        </div>
-
-        {/* Bottom Banner */}
-        <div className="mt-20 p-8 rounded-3xl bg-[#111] border-2 border-[#222] flex flex-col md:flex-row items-center justify-between gap-6 overflow-hidden relative">
-          <div className="absolute top-0 right-0 w-64 h-64 bg-[#F5C518]/5 blur-[100px] rounded-full -translate-y-1/2 translate-x-1/2"></div>
-          <div className="flex items-center gap-6 relative z-10">
-            <div className="w-14 h-14 rounded-full bg-[#1a1a1a] border border-[#222] flex items-center justify-center">
-              <Trophy size={28} className="text-[#F5C518]" />
+      <main className="flex-1 pt-24 pb-20 px-6 max-w-5xl mx-auto w-full">
+        {/* Player Card */}
+        <div className="bg-[#141414] border-2 border-[#2a2a2a] rounded-2xl p-6 sm:p-8 mb-10 animate-slide-in">
+          <div className="flex items-center gap-5 mb-5">
+            <div
+              className="w-14 h-14 rounded-full flex items-center justify-center text-xl font-bold text-black flex-shrink-0 shadow-lg"
+              style={{ background: user.avatarColor }}
+            >
+              {user.displayName[0].toUpperCase()}
             </div>
             <div>
-              <h3 className="text-lg md:text-xl font-bold uppercase">Tournament Active</h3>
-              <p className="text-[#555] text-[10px] md:text-xs tracking-[1.5px] uppercase">Top scorers in either mode are eligible for prizes</p>
+              <h2 className="text-lg font-bold text-white">{user.displayName}</h2>
+              <p className="text-xs text-[#666] tracking-wider mt-0.5">@{user.username}</p>
             </div>
           </div>
-          <div className="flex items-center gap-2 relative z-10">
-            <Zap size={16} className="text-[#FF2D78] animate-pulse" />
-            <span className="text-[10px] text-[#555] uppercase tracking-widest">Competition ends in 3 days</span>
+
+          {stats && stats.totalGames > 0 ? (
+            <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
+              <StatBox label="Games Played" value={stats.totalGames.toString()} />
+              <StatBox label="High Score" value={stats.highScore.toLocaleString()} color="#F5C518" />
+              <StatBox label="Best Level" value={stats.highestLevel.toString()} color="#00E5FF" />
+              <StatBox label="Classic Best" value={stats.classicHighScore.toLocaleString()} />
+            </div>
+          ) : (
+            <div className="bg-[#0e0e0e] border border-[#2a2a2a] rounded-xl p-4 text-center">
+              <p className="text-sm text-[#666] tracking-wider">No games played yet</p>
+              <p className="text-xs text-[#444] tracking-wider mt-1">Choose a mode below to start!</p>
+            </div>
+          )}
+        </div>
+
+        {/* Mode Selection */}
+        <h3 className="font-pixel text-xs sm:text-sm text-[#888] tracking-[4px] uppercase mb-8 text-center">
+          Select Game Mode
+        </h3>
+
+        <div className="grid sm:grid-cols-2 gap-6 sm:gap-8 mb-12">
+          {/* Classic */}
+          <Link href="/play/classic" className="group">
+            <div className="bg-[#141414] border-2 border-[#2a2a2a] group-hover:border-[#F5C518] rounded-2xl p-8 sm:p-10 transition-all duration-300 group-hover:-translate-y-2 group-hover:shadow-[0_0_40px_rgba(245,197,24,0.15)] flex flex-col items-center text-center h-full">
+              <div className="w-20 h-20 rounded-2xl bg-[#1a1a1a] border-2 border-[#333] group-hover:border-[#F5C518]/40 flex items-center justify-center mb-6 transition-all">
+                <Gamepad2 size={36} className="text-[#F5C518]" />
+              </div>
+              <h4 className="text-xl font-bold tracking-tight uppercase mb-3">Classic Mode</h4>
+              <p className="text-[#888] text-sm mb-6 leading-relaxed max-w-[280px]">
+                Keyboard & touch controls. Full 21×21 maze with 4 ghost AIs. The original arcade experience.
+              </p>
+              <div className="flex flex-wrap gap-2 justify-center mb-8">
+                <Tag>Keyboard</Tag>
+                <Tag>Touch</Tag>
+                <Tag>4 Ghosts</Tag>
+              </div>
+              <div className="mt-auto w-full py-3.5 bg-[#F5C518] text-black font-bold text-xs tracking-[2px] uppercase rounded-xl group-hover:shadow-[0_0_25px_rgba(245,197,24,0.4)] transition-all text-center">
+                Play Classic
+              </div>
+            </div>
+          </Link>
+
+          {/* Gesture */}
+          <Link href="/play/gesture" className="group">
+            <div className="bg-[#141414] border-2 border-[#2a2a2a] group-hover:border-[#FF2D78] rounded-2xl p-8 sm:p-10 transition-all duration-300 group-hover:-translate-y-2 group-hover:shadow-[0_0_40px_rgba(255,45,120,0.15)] flex flex-col items-center text-center h-full">
+              <div className="w-20 h-20 rounded-2xl bg-[#1a1a1a] border-2 border-[#333] group-hover:border-[#FF2D78]/40 flex items-center justify-center mb-6 transition-all">
+                <Hand size={36} className="text-[#FF2D78]" />
+              </div>
+              <h4 className="text-xl font-bold tracking-tight uppercase mb-3">Gesture Mode</h4>
+              <p className="text-[#888] text-sm mb-6 leading-relaxed max-w-[280px]">
+                Control with your hand. Point your index finger to steer Pac-Man. Camera required.
+              </p>
+              <div className="flex flex-wrap gap-2 justify-center mb-8">
+                <Tag>Camera</Tag>
+                <Tag>AI Tracking</Tag>
+                <Tag>2 Ghosts</Tag>
+              </div>
+              <div className="mt-auto w-full py-3.5 bg-[#FF2D78] text-white font-bold text-xs tracking-[2px] uppercase rounded-xl group-hover:shadow-[0_0_25px_rgba(255,45,120,0.4)] transition-all text-center">
+                Play Gesture
+              </div>
+            </div>
+          </Link>
+        </div>
+
+        {/* Mini Leaderboard */}
+        {topScores.length > 0 && (
+          <div className="bg-[#141414] border-2 border-[#2a2a2a] rounded-2xl p-6 mb-6">
+            <div className="flex items-center justify-between mb-5">
+              <h4 className="text-xs text-[#888] tracking-[2px] uppercase flex items-center gap-2">
+                <Trophy size={14} className="text-[#F5C518]" /> Top Players
+              </h4>
+              <Link href="/leaderboard" className="text-xs text-[#666] hover:text-[#F5C518] tracking-wider uppercase transition-colors">
+                View All →
+              </Link>
+            </div>
+            <div className="space-y-3">
+              {topScores.map((s, i) => (
+                <div key={s.id} className="flex items-center gap-4 py-2 px-3 bg-[#0e0e0e] rounded-lg text-sm">
+                  <span className={`w-6 text-center font-bold ${i === 0 ? 'text-[#F5C518]' : i === 1 ? 'text-[#aaa]' : 'text-[#cd7f32]'}`}>
+                    {i + 1}
+                  </span>
+                  <span className="flex-1 text-[#ccc] tracking-wider truncate uppercase">{s.displayName}</span>
+                  <span className="text-[#00E5FF] text-sm font-bold tracking-wider">{s.score.toLocaleString()}</span>
+                  <span className="text-[10px] text-[#666] tracking-wider uppercase w-14 text-right">{s.mode}</span>
+                </div>
+              ))}
+            </div>
           </div>
+        )}
+
+        {/* Info Banner */}
+        <div className="p-5 bg-[#111] border border-[#2a2a2a] rounded-xl flex flex-col sm:flex-row items-center gap-4">
+          <Zap size={18} className="text-[#F5C518] flex-shrink-0" />
+          <p className="text-xs text-[#666] tracking-wider text-center sm:text-left">
+            Your scores are saved locally. Play both modes and climb the leaderboard!
+          </p>
         </div>
       </main>
     </div>
+  );
+}
+
+function StatBox({ label, value, color }: { label: string; value: string; color?: string }) {
+  return (
+    <div className="bg-[#0e0e0e] border border-[#2a2a2a] rounded-xl p-4 text-center">
+      <div className="text-[10px] text-[#666] tracking-[2px] uppercase mb-1.5">{label}</div>
+      <div className="text-lg font-bold" style={{ color: color || '#fff' }}>{value}</div>
+    </div>
+  );
+}
+
+function Tag({ children }: { children: string }) {
+  return (
+    <span className="px-3 py-1.5 bg-[#1a1a1a] border border-[#333] rounded-full text-[10px] text-[#888] tracking-[2px] uppercase">
+      {children}
+    </span>
   );
 }
